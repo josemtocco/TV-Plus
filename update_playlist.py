@@ -75,6 +75,7 @@ SOURCES = [
     "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/xvideos/playlist_xvideos.m3u",
     "https://raw.githubusercontent.com/josemtocco/soplayfilmes/refs/heads/main/playlists/soplay_filmes.m3u",
     "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/comandoplay/comandoplay.m3u",
+    "https://raw.githubusercontent.com/josemtocco/redeitv/refs/heads/main/playlist.m3u",
 ]
 
 # Categoria fixa por URL de fonte (canais desta fonte vão todos para essa categoria)
@@ -85,6 +86,7 @@ SOURCE_FORCE_CATEGORY = {
     "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/xvideos/playlist_xvideos.m3u": "Xvideos",
     "https://raw.githubusercontent.com/josemtocco/soplayfilmes/refs/heads/main/playlists/soplay_filmes.m3u": "Soplay vod",
     "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/comandoplay/comandoplay.m3u": "Comandoplay",
+    "https://raw.githubusercontent.com/josemtocco/redeitv/refs/heads/main/playlist.m3u": "RedeiTV",
 }
 
 # Categorias forçadas por fonte — não devem ser reescritas pela normalização de nome

@@ -8,6 +8,7 @@ FORCE_CATEGORY_SET = {
     "Xvideos",
     "Soplay vod",
     "Comandoplay",
+    "RedeiTV",
 }
 
 
