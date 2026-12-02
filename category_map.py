@@ -1,4 +1,16 @@
 import re
+
+# Categorias fixas por fonte (não reescrever por nome/group)
+FORCE_CATEGORY_SET = {
+    "Pluto BR",
+    "Pluto BR vod",
+    "Runtime vod",
+    "Xvideos",
+    "Soplay vod",
+    "Comandoplay",
+}
+
+
 # Category normalization map: lowercase key -> canonical name
 # Também usa matching parcial / contains e prioridade por nome do canal
 
@@ -488,6 +500,10 @@ def normalize_category(raw: str, channel_name: str = "") -> str:
     name_lower = (channel_name or "").strip().lower()
     original = (raw or "").strip()
     key = original.lower()
+
+    # Categorias forçadas por fonte: preservar
+    if original in FORCE_CATEGORY_SET:
+        return original
 
     # --- Prioridade 1: nome do canal ---
     if name_lower:
