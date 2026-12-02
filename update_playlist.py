@@ -65,7 +65,30 @@ SOURCES = [
     "https://raw.githubusercontent.com/josemtocco/soplaytv/refs/heads/main/playlists/soplay.m3u",
     "https://raw.githubusercontent.com/josemtocco/innovatv/refs/heads/main/playlists/innova.m3u",
     "https://raw.githubusercontent.com/josemtocco/m3u-fast-br/refs/heads/main/playlists/runtime-tv.m3u",
+    # novas fontes gerais
+    "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/ejatv/lista.m3u",
+    "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/tvacabo/tvacabo.m3u",
+    # fontes com categoria forçada (ver SOURCE_FORCE_CATEGORY)
+    "https://raw.githubusercontent.com/josemtocco/Pluto-TV/refs/heads/main/pluto_br.m3u",
+    "https://raw.githubusercontent.com/josemtocco/plutovod/refs/heads/main/playlist/pluto-br-filmes.m3u",
+    "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/runtime/runtime_vodgrok.m3u",
+    "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/xvideos/playlist_xvideos.m3u",
+    "https://raw.githubusercontent.com/josemtocco/soplayfilmes/refs/heads/main/playlists/soplay_filmes.m3u",
+    "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/comandoplay/comandoplay.m3u",
 ]
+
+# Categoria fixa por URL de fonte (canais desta fonte vão todos para essa categoria)
+SOURCE_FORCE_CATEGORY = {
+    "https://raw.githubusercontent.com/josemtocco/Pluto-TV/refs/heads/main/pluto_br.m3u": "Pluto BR",
+    "https://raw.githubusercontent.com/josemtocco/plutovod/refs/heads/main/playlist/pluto-br-filmes.m3u": "Pluto BR vod",
+    "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/runtime/runtime_vodgrok.m3u": "Runtime vod",
+    "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/xvideos/playlist_xvideos.m3u": "Xvideos",
+    "https://raw.githubusercontent.com/josemtocco/soplayfilmes/refs/heads/main/playlists/soplay_filmes.m3u": "Soplay vod",
+    "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/comandoplay/comandoplay.m3u": "Comandoplay",
+}
+
+# Categorias forçadas por fonte — não devem ser reescritas pela normalização de nome
+FORCE_CATEGORY_SET = set(SOURCE_FORCE_CATEGORY.values())
 
 STATE_FILE = "state.json"
 OUTPUT_M3U = "lista_ssiptv.m3u"
@@ -89,10 +112,16 @@ CATEGORY_ORDER = [
     "Culinária",
     "Educativos / Cultura",
     "Pluto Tv",
+    "Pluto BR",
+    "Pluto BR vod",
     "Hallo Tv",
     "Urban TV",
     "Web TV",
     "Runtime TV",
+    "Runtime vod",
+    "Soplay vod",
+    "Comandoplay",
+    "Xvideos",
     "Agronegócio",
     "Televendas",
     "Internacional",
@@ -274,7 +303,7 @@ def write_m3u(channels: dict[str, dict], path: str):
     print(f"[OK] Gerado {path} com {total} canais em {len(ordered_cats)} categorias.")
 
 
-def check_stream(url: str, timeout: float = 5.0) -> bool:
+def check_stream(url: str, timeout: float = 3.0) -> bool:
     """Retorna True se o stream parece ativo (HTTP 2xx/3xx e algum dado)."""
     if not url or not url.lower().startswith(("http://", "https://")):
         return False
@@ -283,7 +312,7 @@ def check_stream(url: str, timeout: float = 5.0) -> bool:
             url,
             headers={
                 "User-Agent": USER_AGENT,
-                "Range": "bytes=0-2047",
+                "Range": "bytes=0-1023",
                 "Accept": "*/*",
             },
             method="GET",
@@ -292,8 +321,7 @@ def check_stream(url: str, timeout: float = 5.0) -> bool:
             code = getattr(resp, "status", None) or resp.getcode()
             if code and int(code) >= 400:
                 return False
-            chunk = resp.read(2048)
-            # m3u8 playlist ou bytes de mídia
+            chunk = resp.read(1024)
             if chunk:
                 return True
             return int(code) < 400 if code else True
@@ -301,33 +329,35 @@ def check_stream(url: str, timeout: float = 5.0) -> bool:
         return False
 
 
-def filter_active_channels(channels: dict[str, dict], workers: int = 40) -> dict[str, dict]:
-    """Mantém apenas URLs que respondem. Teste em paralelo."""
-    urls = list(channels.keys())
-    if not urls:
+def filter_active_channels(channels: dict[str, dict], workers: int = 80) -> dict[str, dict]:
+    """Mantém URLs ativas. Categorias forçadas por fonte entram sempre (VOD/tokens)."""
+    if not channels:
         return {}
-    print(f"Testando {len(urls)} streams ({workers} workers, timeout 5s)...")
-    alive = set()
+    forced = {u for u, ch in channels.items() if (ch.get("group") or "") in FORCE_CATEGORY_SET}
+    to_test = [u for u in channels if u not in forced]
+    print(f"Testando {len(to_test)} streams ({workers} workers); {len(forced)} de categorias forçadas mantidos sem teste...")
+    alive = set(forced)
     dead = 0
     done = 0
-    with ThreadPoolExecutor(max_workers=workers) as ex:
-        futs = {ex.submit(check_stream, u): u for u in urls}
-        for fut in as_completed(futs):
-            u = futs[fut]
-            done += 1
-            ok = False
-            try:
-                ok = fut.result()
-            except Exception:
+    if to_test:
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            futs = {ex.submit(check_stream, u): u for u in to_test}
+            for fut in as_completed(futs):
+                u = futs[fut]
+                done += 1
                 ok = False
-            if ok:
-                alive.add(u)
-            else:
-                dead += 1
-            if done % 200 == 0 or done == len(urls):
-                print(f"  progresso: {done}/{len(urls)} (ativos: {len(alive)}, inativos: {dead})")
+                try:
+                    ok = fut.result()
+                except Exception:
+                    ok = False
+                if ok:
+                    alive.add(u)
+                else:
+                    dead += 1
+                if done % 200 == 0 or done == len(to_test):
+                    print(f"  progresso: {done}/{len(to_test)} (ativos: {len(alive)-len(forced)}+{len(forced)} forçados, inativos: {dead})")
     result = {u: channels[u] for u in alive}
-    print(f"[CHECK] Ativos: {len(result)} | Inativos removidos: {dead}")
+    print(f"[CHECK] Na lista: {len(result)} | Inativos removidos: {dead} | Forçados: {len(forced)}")
     return result
 
 
@@ -345,14 +375,22 @@ def main():
         if not content:
             continue
         parsed = parse_m3u(content)
-        print(f"  -> {len(parsed)} canais")
+        forced = SOURCE_FORCE_CATEGORY.get(src)
+        print(f"  -> {len(parsed)} canais" + (f" [categoria forçada: {forced}]" if forced else ""))
         for ch in parsed:
             url = ch["url"].strip()
             if not url or url.startswith("#"):
                 continue
-            # Normalize group early (usa nome do canal para plataformas Pluto/Hallo/Urban/Web TV etc.)
-            ch["group"] = normalize_category(ch.get("group", ""), ch.get("name", ""))
-            if url not in current or len(ch["name"]) > len(current[url]["name"]):
+            if forced:
+                ch["group"] = forced
+            else:
+                ch["group"] = normalize_category(ch.get("group", ""), ch.get("name", ""))
+            # Preferir canal da fonte forçada se URL já existe
+            if url not in current:
+                current[url] = ch
+            elif forced:
+                current[url] = ch
+            elif len(ch["name"]) > len(current[url]["name"]) and current[url].get("group") not in FORCE_CATEGORY_SET:
                 current[url] = ch
 
     print(f"Total únicos das fontes: {len(current)}")
