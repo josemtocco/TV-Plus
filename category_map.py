@@ -1,15 +1,7 @@
 import re
 
 # Categorias fixas por fonte (não reescrever por nome/group)
-FORCE_CATEGORY_SET = {
-    "Pluto BR",
-    "Pluto BR vod",
-    "Runtime vod",
-    "Xvideos",
-    "Soplay vod",
-    "Comandoplay",
-    "RedeiTV",
-}
+FORCE_CATEGORY_SET = set()
 
 
 # Category normalization map: lowercase key -> canonical name

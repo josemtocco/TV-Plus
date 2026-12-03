@@ -68,26 +68,16 @@ SOURCES = [
     # novas fontes gerais
     "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/ejatv/lista.m3u",
     "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/tvacabo/tvacabo.m3u",
-    # fontes com categoria forçada (ver SOURCE_FORCE_CATEGORY)
-    "https://raw.githubusercontent.com/josemtocco/Pluto-TV/refs/heads/main/pluto_br.m3u",
-    "https://raw.githubusercontent.com/josemtocco/plutovod/refs/heads/main/playlist/pluto-br-filmes.m3u",
-    "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/runtime/runtime_vodgrok.m3u",
-    "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/xvideos/playlist_xvideos.m3u",
-    "https://raw.githubusercontent.com/josemtocco/soplayfilmes/refs/heads/main/playlists/soplay_filmes.m3u",
-    "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/comandoplay/comandoplay.m3u",
+    # fonte geral (sem categoria forçada — normaliza pelas regras)
     "https://raw.githubusercontent.com/josemtocco/redeitv/refs/heads/main/playlist.m3u",
+    "https://raw.githubusercontent.com/josemtocco/runtimetv/refs/heads/main/lista.m3u",
+    "https://raw.githubusercontent.com/josemtocco/glostvbr/refs/heads/main/glostv_brasil.m3u",
+    "https://raw.githubusercontent.com/josemtocco/fotodicas/refs/heads/main/fotodicas.m3u",
+    "https://raw.githubusercontent.com/josemtocco/tvonlinehdclaude/refs/heads/main/tvonlinehd_completo.m3u",
 ]
 
-# Categoria fixa por URL de fonte (canais desta fonte vão todos para essa categoria)
-SOURCE_FORCE_CATEGORY = {
-    "https://raw.githubusercontent.com/josemtocco/Pluto-TV/refs/heads/main/pluto_br.m3u": "Pluto BR",
-    "https://raw.githubusercontent.com/josemtocco/plutovod/refs/heads/main/playlist/pluto-br-filmes.m3u": "Pluto BR vod",
-    "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/runtime/runtime_vodgrok.m3u": "Runtime vod",
-    "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/xvideos/playlist_xvideos.m3u": "Xvideos",
-    "https://raw.githubusercontent.com/josemtocco/soplayfilmes/refs/heads/main/playlists/soplay_filmes.m3u": "Soplay vod",
-    "https://raw.githubusercontent.com/josemtocco/rodabr/refs/heads/main/comandoplay/comandoplay.m3u": "Comandoplay",
-    "https://raw.githubusercontent.com/josemtocco/redeitv/refs/heads/main/playlist.m3u": "RedeiTV",
-}
+# Categoria fixa por URL de fonte (vazio: nenhuma fonte com categoria forçada no momento)
+SOURCE_FORCE_CATEGORY = {}
 
 # Categorias forçadas por fonte — não devem ser reescritas pela normalização de nome
 FORCE_CATEGORY_SET = set(SOURCE_FORCE_CATEGORY.values())
@@ -114,16 +104,10 @@ CATEGORY_ORDER = [
     "Culinária",
     "Educativos / Cultura",
     "Pluto Tv",
-    "Pluto BR",
-    "Pluto BR vod",
     "Hallo Tv",
     "Urban TV",
     "Web TV",
     "Runtime TV",
-    "Runtime vod",
-    "Soplay vod",
-    "Comandoplay",
-    "Xvideos",
     "Agronegócio",
     "Televendas",
     "Internacional",
