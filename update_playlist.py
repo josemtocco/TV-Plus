@@ -74,6 +74,8 @@ SOURCES = [
     "https://raw.githubusercontent.com/josemtocco/glostvbr/refs/heads/main/glostv_brasil.m3u",
     "https://raw.githubusercontent.com/josemtocco/fotodicas/refs/heads/main/fotodicas.m3u",
     "https://raw.githubusercontent.com/josemtocco/tvonlinehdclaude/refs/heads/main/tvonlinehd_completo.m3u",
+    "https://raw.githubusercontent.com/josemtocco/RedeCentralTV/refs/heads/main/playlist.m3u",
+    "https://raw.githubusercontent.com/josemtocco/famelack/refs/heads/main/playlist.m3u",
 ]
 
 # Categoria fixa por URL de fonte (vazio: nenhuma fonte com categoria forçada no momento)
